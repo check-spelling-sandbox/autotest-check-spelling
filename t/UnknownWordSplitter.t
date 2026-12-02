@@ -21,7 +21,7 @@ binmode $builder->output,         ":utf8";
 binmode $builder->failure_output, ":utf8";
 binmode $builder->todo_output,    ":utf8";
 
-plan tests => 68;
+plan tests => 72;
 
 $ENV{'PATH'} = "/bin:/usr/bin:/opt/homebrew/bin";
 
@@ -396,6 +396,21 @@ check_output_file("$output_dir/warnings", ":128:9 ... 14: `wrnog`
 
 is(CheckSpelling::UnknownWordSplitter::quote_re('hi'), 'hi', 'quote_re boring');
 is(CheckSpelling::UnknownWordSplitter::quote_re('\Qhi?\E'), 'hi\\?', 'quote_re question');
+
+{
+  my ($words, $unrecognized);
+  my $input = " it's RA's Ra's ";
+  CheckSpelling::EnglishStem::init();
+  ($words, $unrecognized) = CheckSpelling::UnknownWordSplitter::split_line($input);
+  is($words, 0, 'english shortened key is not a word');
+  is($unrecognized, 0, 'english shortened key is not unrecognized');
+
+  $ENV{'IS_ENGLISH'} = 0;
+  CheckSpelling::EnglishStem::init();
+  ($words, $unrecognized) = CheckSpelling::UnknownWordSplitter::split_line($input);
+  is($words, 0, 'shortened key is not a word');
+  is($unrecognized, 0, 'shortened key is not unrecognized');
+}
 
 SKIP: {
     skip 'could not create a symlink', 3 unless eval { symlink("",""); 1 };
