@@ -1,0 +1,29 @@
+name: 'Adjust version pins'
+description: 'Replace action versions with specific versions'
+inputs:
+  working-directory:
+    description: Base directory for actions
+    required: true
+  path-re:
+    description: Pattern matching directories with `action.yml` / `action.yaml` to adjust
+    required: false
+  replacements:
+    description: 'JSON object with a map of "action/path@tag": "action/path@version"'
+    required: true
+runs:
+  using: "composite"
+  steps:
+  - name: Adjust version pins
+    if: ${{ inputs.working-directory && inputs.replacements }}
+    shell: bash
+    env:
+      ROOT: ${{ inputs.working-directory }}
+      PATH_RE: ${{ inputs.path-re }}
+      REPLACEMENTS: ${{ inputs.replacements }}
+    working-directory: ${{ inputs.working-directory }}
+    run: |
+      : Adjust version pins
+      find . -type d -print0 |
+      $GITHUB_ACTION_PATH/match-actions.pl |
+      xargs -0 \
+      $GITHUB_ACTION_PATH/adjust-actions.pl

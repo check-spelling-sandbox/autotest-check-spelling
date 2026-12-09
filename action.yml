@@ -361,6 +361,12 @@ inputs:
     description: "Run ID with comment artifact"
     required: false
     default: "${{ github.run_id }}"
+  replace-action-path-pattern:
+    description: "Pattern matching actions in the check-spelling actions/ directory that need to be adjusted"
+    required: false
+  replace-action-versions:
+    description: 'JSON map for replacing action versions, e.g. {"actions/checkout@v7": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"}'
+    required: false
 
 outputs:
   unknown_words:
@@ -445,6 +451,13 @@ runs:
       shell: bash
       run: |
         secpoll
+    - name: Shim local action versions
+      if: ${{ inputs.replace-action-versions }}
+      uses: ./../check-spelling-actions/adjust-version-pins
+      with:
+        working-directory: ./../check-spelling-actions
+        path-re: ${{ inputs.replace-action-path-pattern }}
+        replacements: ${{ inputs.replace-action-versions }}
     - name: Retrieve alternate engine
       if: inputs.alternate_engine
       uses: ./../check-spelling-actions/checkout
