@@ -1271,7 +1271,7 @@ handle_comment() {
   trigger_node=$(jq -r '.comment.node_id // empty' "$GITHUB_EVENT_PATH")
   collapse_comment "$trigger_node" "$bot_comment_node_id"
 
-  if git remote get-url origin | grep -q ^https://; then
+  if git remote get-url origin 2>/dev/null | grep -q ^https://; then
     show_github_actions_push_disclaimer
   else
     echo "## ✅ check-spelling changes applied" | maybe_append_to_stderr "$GITHUB_STEP_SUMMARY"
@@ -2735,6 +2735,10 @@ get_private_refs() {
   remote="$1"
   source_ref="$2"
   dest_ref="$3"
+  if ! git remote get-url "$remote" 2>/dev/null >/dev/null; then
+    echo "Remote ${b}$remote${b} not found, cannot fetch ${b}$source_ref${b}" >&2
+    return
+  fi
   if [ -e .git/shallow ]; then
     if [ -z "$UNSHALLOW" ]; then
       UNSHALLOW=--unshallow
@@ -2763,6 +2767,9 @@ get_before() {
     COMPARE="$(jq -r '.compare // empty' "$GITHUB_EVENT_PATH" 2>/dev/null)"
     AFTER="$(jq -r '.pull_request.head.sha // .after // empty' "$GITHUB_EVENT_PATH")"
     AFTER="${AFTER:-$GITHUB_SHA}"
+    if [ -z "$AFTER" ]; then
+      return
+    fi
     if [ -n "$COMPARE" ]; then
       BEFORE="$(echo "$COMPARE" | perl -ne 'if (m{/compare/(.*)\.\.\.}) { print $1; } elsif (m{/commit/([0-9a-f]+)$}) { print "$1^"; };')"
       BEFORE="$(call_curl \
@@ -2782,7 +2789,7 @@ get_before() {
     get_private_refs origin "$AFTER" after
     if ! git show-ref --exists refs/private/after 2>/dev/null; then
       get_private_refs origin "$(git rev-parse HEAD)" after
-      github_commit_repository=$(git remote get-url origin | perl -ne 'next unless m{^.+[:/]+([^/]+/[^/]+?)(?:\.git|)$}; print $1')
+      github_commit_repository=$(git remote get-url origin 2>/dev/null | perl -ne 'next unless m{^.+[:/]+([^/]+/[^/]+?)(?:\.git|)$}; print $1')
     fi
   fi
 }
@@ -4152,6 +4159,9 @@ generate_merge_instructions() {
 
 generate_sample_commit_help() {
   if ! git rev-parse HEAD > /dev/null 2> /dev/null; then
+    return
+  fi
+  if ! git remote get-url origin 2>/dev/null >/dev/null; then
     return
   fi
   if [ ! -s "$tokens_file" ]; then
