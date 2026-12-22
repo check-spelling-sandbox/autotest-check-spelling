@@ -8,7 +8,7 @@ use File::Temp qw/ tempfile tempdir /;
 use Capture::Tiny ':all';
 
 use Test::More;
-plan tests => 63;
+plan tests => 75;
 
 sub fill_file {
   my ($file, $content) = @_;
@@ -434,3 +434,22 @@ is a recognized word `Apple` (ignored-expect-variant)
 is($stderr, '', 'collate_expect err');
 is($result[0], 0, 'collate_expect result');
 1;
+
+sub join_collate_key {
+  return join(' ', CheckSpelling::SpellingCollator::collate_key($_[0]));
+}
+is(join_collate_key("que''d"), "que q", "collate drops `'d`");
+is(join_collate_key("que''f"), "que'f q", "collate folds `'`s");
+is(join_collate_key("que''"), "que q", "collate strips trailing `'`s");
+is(join_collate_key("q'ue"), "ue u", "collate strips leading `x'`");
+is(join_collate_key("ques"), "ques q", "collate leaves basic word alone");
+is(join_collate_key("Ques"), "ques q", "collate lowercases leading letter");
+
+$CheckSpelling::SpellingCollator::disable_word_collating = 1;
+is(join_collate_key("que''d"), "que''d q", "no collate keeps `'d`");
+is(join_collate_key("que''f"), "que''f q", "no collate keeps `'`s");
+is(join_collate_key("que''"), "que'' q", "no collate keeps trailing `'`s");
+is(join_collate_key("q'ue"), "q'ue q", "no collate leaves leading `x'` alone");
+is(join_collate_key("ques"), "ques q", "no collate leaves basic word alone");
+is(join_collate_key("Ques"), "Ques q", "no collate leaves uppercase letter alone");
+$CheckSpelling::SpellingCollator::disable_word_collating = 0;
