@@ -46,7 +46,7 @@ sub init {
 
 sub get_from_env_or_english_fallback {
   my ($k) = @_;
-  return CheckSpelling::Util::get_val_from_env($k, $english_patterns{$k});
+  return CheckSpelling::Util::get_file_from_env_utf8($k, $english_patterns{$k});
 }
 
 sub stem {
