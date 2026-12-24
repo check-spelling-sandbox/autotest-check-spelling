@@ -317,7 +317,7 @@ sub main {
   my @check_file_paths;
 
   CheckSpelling::Util::build_ignored_event_map();
-  my ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern, $is_english) = CheckSpelling::EnglishStem::init();
+  my ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern, $is_english, $use_english_folding) = CheckSpelling::EnglishStem::init();
 
   my $early_warnings = CheckSpelling::Util::get_file_from_env('early_warnings', '/dev/null');
   my $warning_output = CheckSpelling::Util::get_file_from_env('warning_output', '/dev/stderr');

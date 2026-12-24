@@ -11,7 +11,15 @@ our $VERSION='0.1.0';
 
 our $is_english = 1;
 
-our ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern);
+our (
+  $ignore_pattern,
+  $upper_pattern,
+  $lower_pattern,
+  $not_lower_pattern,
+  $not_upper_or_lower_pattern,
+  $punctuation_pattern,
+  $use_english_folding,
+);
 
 my %english_patterns = (
   INPUT_IGNORE_PATTERN => q<[^a-zA-Z']>,
@@ -41,7 +49,12 @@ sub init {
     $punctuation_pattern eq $english_patterns{'INPUT_PUNCTUATION_PATTERN'} &&
     1
   ) if $is_english == -1;
-  return ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern, $is_english);
+
+  my $disable_checks = CheckSpelling::Util::get_file_from_env('INPUT_DISABLE_CHECKS', '');
+
+  our $use_english_folding = ($disable_checks =~ /(?:^|,|\s)word-collating(?:,|\s|$)/) ? 0 : $is_english;
+
+  return ($ignore_pattern, $upper_pattern, $lower_pattern, $not_lower_pattern, $not_upper_or_lower_pattern, $punctuation_pattern, $is_english, $use_english_folding);
 }
 
 sub get_from_env_or_english_fallback {
