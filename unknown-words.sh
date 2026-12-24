@@ -1432,7 +1432,7 @@ define_variables() {
   expect_collator="$spellchecker/wrappers/expect-collator"
   if to_boolean "$INPUT_ONLY_CHECK_CHANGED_FILES"; then
     sort_words_unique() {
-      perl -ne 'next unless /./; print'|sort -u|sort -f
+      drop_empty_lines|sort -u|sort -f
     }
     strip_word_collator_suffix=cat
   else
@@ -1606,8 +1606,12 @@ check_inputs() {
   fi
 }
 
+drop_empty_lines() {
+  perl -ne 'next unless /./; print'
+}
+
 sort_unique() {
-  sort -u -f | perl -ne 'next unless /./; print'
+  sort -u -f | drop_empty_lines
 }
 
 project_file_path() {
