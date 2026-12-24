@@ -1438,7 +1438,16 @@ define_variables() {
   else
     strip_word_collator_suffix="$spellchecker/strip-word-collator-suffix.pl"
     sort_words_unique() {
-      sort_unique
+      if "$spellchecker/wrappers/use-english-folding"; then
+        sort_words_unique() {
+          sort_unique
+        }
+      else
+        sort_words_unique() {
+          sort_case_unfolded
+        }
+      fi
+      sort_words_unique
     }
   fi
   adjust_severities="$spellchecker/wrappers/adjust-severities"
