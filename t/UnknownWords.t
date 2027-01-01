@@ -54,8 +54,11 @@ $ENV{GH_ACTION_REF} = 'dummy';
 system(qw(git config user.email check-spelling-bot@users.noreply.github.com));
 system(qw(git config user.name check-spelling-bot));
 
-my $cover_warnings = `perl -MDevel::Cover -e 1 2>&1`;
-$ENV{PERL5OPT} = '-MDevel::Cover' unless $? || $cover_warnings =~ /No such file or directory/;
+my $is_covering = !!( eval 'Devel::Cover::get_coverage()' );
+{
+  local $ENV{PERL5OPT} = $ENV{PERL5OPT} || '';
+  $ENV{PERL5OPT} .= ' -MDevel::Cover=-silent,1' if $is_covering;
+}
 
 sub cleanup {
   my ($text, $internal_state_directory, $cleanup_quoted) = @_;
